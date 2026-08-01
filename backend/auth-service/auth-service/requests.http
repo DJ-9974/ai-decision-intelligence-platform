@@ -1,0 +1,21 @@
+### Register User
+
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Dheeraj",
+  "lastName": "Kolli",
+  "email": "dheeraj@gmail.com",
+  "password": "Password@123"
+}
+
+### Login User
+
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "dheeraj@gmail.com",
+  "password": "Password@123"
+}
