@@ -1,0 +1,153 @@
+### 1. Register User
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "password": "Password123!"
+}
+
+> {%
+    client.global.set("user_email", "john.doe@example.com");
+    client.global.set("user_password", "Password123!");
+%}
+
+### 2. Login User
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{user_email}}",
+  "password": "{{user_password}}"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+    client.global.set("refresh_token", response.body.refreshToken);
+%}
+
+### 3. Refresh Access Token
+POST http://localhost:8080/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}
+
+> {%
+    client.global.set("auth_token", response.body.accessToken);
+    client.global.set("refresh_token", response.body.refreshToken);
+%}
+
+### 4. Get Current User Profile
+GET http://localhost:8080/api/users/me
+Authorization: Bearer {{auth_token}}
+
+### 5. Update Profile
+PUT http://localhost:8080/api/users/profile
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Smith"
+}
+
+### 6. Change Password
+PUT http://localhost:8080/api/users/change-password
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "currentPassword": "Password123!",
+  "newPassword": "NewPassword123!"
+}
+
+### 7. Upload Dataset
+POST http://localhost:8080/api/datasets/upload
+Authorization: Bearer {{auth_token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="sample_sales.csv"
+Content-Type: text/csv
+
+month,sales,marketing_spend,customers
+1,12000,2500,150
+2,14500,2800,180
+3,13200,2600,165
+4,17800,3200,210
+5,19500,3500,240
+6,22000,4000,280
+
+--WebAppBoundary--
+
+> {%
+    client.global.set("dataset_id", response.body.id);
+%}
+
+### 8. List User Datasets
+GET http://localhost:8080/api/datasets
+Authorization: Bearer {{auth_token}}
+
+### 9. Execute Statistical Analysis & Generate AI Insights
+POST http://localhost:8080/api/analysis/dataset/{{dataset_id}}
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.global.set("analysis_id", response.body.id);
+%}
+
+### 10. Get Analysis Results
+GET http://localhost:8080/api/analysis/{{analysis_id}}
+Authorization: Bearer {{auth_token}}
+
+### 11. Get AI Decision Support Insights
+GET http://localhost:8080/api/insights/dataset/{{dataset_id}}
+Authorization: Bearer {{auth_token}}
+
+### 12. Generate Prediction Forecast
+POST http://localhost:8080/api/predictions/dataset/{{dataset_id}}
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "targetColumn": "sales",
+  "predictorColumn": "marketing_spend",
+  "modelType": "LINEAR_REGRESSION"
+}
+
+### 13. Get Predictions List
+GET http://localhost:8080/api/predictions
+Authorization: Bearer {{auth_token}}
+
+### 14. Admin Login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "kollidheeraj22@gmail.com",
+  "password": "Admin123!"
+}
+
+> {%
+    client.global.set("admin_token", response.body.accessToken);
+%}
+
+### 15. Admin Console - Get All Users (Admin JWT Required)
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer {{admin_token}}
+
+### 16. Admin Dashboard Summary
+GET http://localhost:8080/api/admin/dashboard
+Authorization: Bearer {{admin_token}}
+
+### 17. Logout User
+POST http://localhost:8080/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refresh_token}}"
+}

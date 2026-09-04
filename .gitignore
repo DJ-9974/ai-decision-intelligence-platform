@@ -1,0 +1,30 @@
+# Local environment & secret files
+.env
+.env.local
+.env.production
+*.env
+!.env.example
+
+# Build outputs & dependencies
+target/
+build/
+dist/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+uploads/
+*.log
+
+# Temp / Scratch & Agent Artifacts
+scratch/
+.tempmediaStorage/
+*.tmp
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
