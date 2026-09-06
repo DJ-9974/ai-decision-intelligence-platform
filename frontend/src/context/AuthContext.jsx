@@ -37,8 +37,14 @@ export const AuthProvider = ({ children }) => {
     return res;
   };
 
-  const register = async (firstName, lastName, email, password) => {
-    return await apiRequest('/api/auth/register', 'POST', { firstName, lastName, email, password });
+  const register = async (firstNameOrObj, lastName, email, password) => {
+    let payload;
+    if (typeof firstNameOrObj === 'object' && firstNameOrObj !== null) {
+      payload = firstNameOrObj;
+    } else {
+      payload = { firstName: firstNameOrObj, lastName, email, password };
+    }
+    return await apiRequest('/api/auth/register', 'POST', payload);
   };
 
   const logout = async () => {

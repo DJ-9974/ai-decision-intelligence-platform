@@ -32,12 +32,18 @@ export default function Register({ onSwitchToLogin }) {
     setError(null);
     setLoading(true);
 
-    const nameParts = fullName.trim().split(' ');
-    const firstName = nameParts[0] || fullName;
-    const lastName = nameParts.slice(1).join(' ') || 'Operator';
+    const trimmedFullName = fullName.trim();
+    const nameParts = trimmedFullName.split(/\s+/);
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : firstName;
 
     try {
-      const res = await register(email.trim(), password, firstName, lastName);
+      const res = await register({
+        firstName,
+        lastName,
+        email: email.trim(),
+        password
+      });
       if (res && res.requiresVerification) {
         setUnverifiedEmail(email.trim());
       }
@@ -148,6 +154,7 @@ export default function Register({ onSwitchToLogin }) {
                   <User size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-dim)' }} />
                   <input
                     type="text"
+                    name="fullName"
                     required
                     className="form-input"
                     style={{ paddingLeft: '2.4rem' }}
@@ -164,6 +171,7 @@ export default function Register({ onSwitchToLogin }) {
                   <Mail size={16} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--text-dim)' }} />
                   <input
                     type="email"
+                    name="email"
                     required
                     className="form-input"
                     style={{ paddingLeft: '2.4rem' }}
@@ -178,6 +186,7 @@ export default function Register({ onSwitchToLogin }) {
                 <label className="form-label">Password</label>
                 <PasswordInput
                   id="reg-pass"
+                  name="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -190,6 +199,7 @@ export default function Register({ onSwitchToLogin }) {
                 <label className="form-label">Confirm Password</label>
                 <PasswordInput
                   id="reg-confirm-pass"
+                  name="confirmPassword"
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
