@@ -1,4 +1,8 @@
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+const DEFAULT_URL = import.meta.env.DEV
+  ? 'http://localhost:8080'
+  : 'https://vyqor-backend.onrender.com';
+
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_URL).replace(/\/$/, '');
 
 export async function apiRequest(endpoint, methodOrOptions = 'GET', data = null, isFormData = false) {
   let method = 'GET';
