@@ -1,16 +1,12 @@
 package com.dheeraj.ai.auth.service;
 
 import com.dheeraj.ai.auth.dto.NotificationResponse;
+import com.dheeraj.ai.auth.email.EmailProvider;
 import com.dheeraj.ai.auth.entity.Notification;
 import com.dheeraj.ai.auth.entity.User;
 import com.dheeraj.ai.auth.exception.ResourceNotFoundException;
 import com.dheeraj.ai.auth.repository.NotificationRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,18 +18,12 @@ import java.util.stream.Collectors;
 public class NotificationServiceImpl implements NotificationService {
 
     private final NotificationRepository notificationRepository;
-    private final JavaMailSender mailSender;
-
-    @Value("${spring.mail.username:}")
-    private String mailUsername;
-
-    @Value("${spring.mail.password:}")
-    private String mailPassword;
+    private final EmailProvider emailProvider;
 
     public NotificationServiceImpl(NotificationRepository notificationRepository,
-                                  @Autowired(required = false) JavaMailSender mailSender) {
+                                   EmailProvider emailProvider) {
         this.notificationRepository = notificationRepository;
-        this.mailSender = mailSender;
+        this.emailProvider = emailProvider;
     }
 
     @Override
@@ -52,7 +42,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void sendPasswordResetEmail(User user, String resetOtp) {
-        String subject = "Password Reset — VYQOR";
+        String subject = "VYQOR — Password Reset Verification";
         String body = String.format(
                 "VYQOR\n" +
                 "Intelligence Behind Every Decision\n\n" +
@@ -66,7 +56,7 @@ public class NotificationServiceImpl implements NotificationService {
                 user.getFirstName(), resetOtp
         );
 
-        dispatchEmail(user, subject, body, "Password Reset Code");
+        emailProvider.sendEmail(user.getEmail(), user.getFirstName(), subject, body, "Password Reset Code");
         sendNotification(user, "Password Reset Requested", "A 6-digit password reset OTP has been generated for your account.", "SECURITY");
     }
 
@@ -77,7 +67,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void sendEmailVerificationOtp(User user, String otp) {
-        String subject = "Verify your email — VYQOR";
+        String subject = "VYQOR — Verify Your Email";
         String body = String.format(
                 "VYQOR\n" +
                 "Intelligence Behind Every Decision\n\n" +
@@ -91,7 +81,7 @@ public class NotificationServiceImpl implements NotificationService {
                 user.getFirstName(), otp
         );
 
-        dispatchEmail(user, subject, body, "Email Verification OTP");
+        emailProvider.sendEmail(user.getEmail(), user.getFirstName(), subject, body, "Email Verification OTP");
         sendNotification(user, "Email Verification Required",
                 "A 6-digit OTP has been generated for your email address: " + user.getEmail() + ". It is valid for 10 minutes.",
                 "SECURITY");
@@ -114,43 +104,10 @@ public class NotificationServiceImpl implements NotificationService {
                 user.getFirstName(), otp
         );
 
-        dispatchEmail(user, subject, body, "Password Change Verification OTP");
+        emailProvider.sendEmail(user.getEmail(), user.getFirstName(), subject, body, "Password Change Verification OTP");
         sendNotification(user, "Password Change Requested",
                 "A 6-digit verification code was generated for your password change request.",
                 "SECURITY");
-    }
-
-    private void dispatchEmail(User user, String subject, String body, String typeLabel) {
-        boolean hasCredentials = mailUsername != null && !mailUsername.isBlank() && mailPassword != null && !mailPassword.isBlank();
-
-        if (mailSender != null && hasCredentials) {
-            try {
-                if (mailSender instanceof JavaMailSenderImpl mailSenderImpl) {
-                    if (mailSenderImpl.getUsername() == null || mailSenderImpl.getUsername().isBlank()) {
-                        mailSenderImpl.setUsername(mailUsername);
-                    }
-                    if (mailSenderImpl.getPassword() == null || mailSenderImpl.getPassword().isBlank()) {
-                        mailSenderImpl.setPassword(mailPassword);
-                    }
-                }
-
-                SimpleMailMessage mailMessage = new SimpleMailMessage();
-                mailMessage.setFrom(mailUsername);
-                mailMessage.setTo(user.getEmail());
-                mailMessage.setSubject(subject);
-                mailMessage.setText(body);
-
-                String maskedFrom = mailUsername.contains("@") ? mailUsername.replaceAll("(^.)[^@]*(@.*)", "$1***$2") : "***";
-                log.info("[SMTP DISPATCH] Sending {} from {} to {}", typeLabel, maskedFrom, user.getEmail());
-
-                mailSender.send(mailMessage);
-                log.info("[SMTP SUCCESS] {} successfully delivered to {}", typeLabel, user.getEmail());
-            } catch (Exception e) {
-                log.error("[SMTP ERROR] Failed to send {} via SMTP to {}: {}", typeLabel, user.getEmail(), e.getMessage());
-            }
-        } else {
-            log.info("[DEV/TEST] MailSender disabled or credentials missing (MAIL_USERNAME/MAIL_PASSWORD empty). {} generated for {}", typeLabel, user.getEmail());
-        }
     }
 
     @Override

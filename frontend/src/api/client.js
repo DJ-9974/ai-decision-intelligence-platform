@@ -1,4 +1,4 @@
-const BASE_URL = '';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export async function apiRequest(endpoint, methodOrOptions = 'GET', data = null, isFormData = false) {
   let method = 'GET';
@@ -51,7 +51,7 @@ export async function apiRequest(endpoint, methodOrOptions = 'GET', data = null,
     const refreshToken = localStorage.getItem('refreshToken');
     if (refreshToken) {
       try {
-        const refreshResp = await fetch(`/api/auth/refresh`, {
+        const refreshResp = await fetch(`${BASE_URL}/api/auth/refresh`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken }),
@@ -102,12 +102,12 @@ export async function downloadUserDataExport() {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  let response = await fetch('/api/users/me/export', { method: 'GET', headers });
+  let response = await fetch(`${BASE_URL}/api/users/me/export`, { method: 'GET', headers });
 
   if (response.status === 401) {
     const refreshToken = localStorage.getItem('refreshToken');
     if (refreshToken) {
-      const refreshResp = await fetch('/api/auth/refresh', {
+      const refreshResp = await fetch(`${BASE_URL}/api/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
@@ -118,7 +118,7 @@ export async function downloadUserDataExport() {
         localStorage.setItem('refreshToken', refreshData.refreshToken);
         token = refreshData.accessToken;
         headers['Authorization'] = `Bearer ${token}`;
-        response = await fetch('/api/users/me/export', { method: 'GET', headers });
+        response = await fetch(`${BASE_URL}/api/users/me/export`, { method: 'GET', headers });
       }
     }
   }
