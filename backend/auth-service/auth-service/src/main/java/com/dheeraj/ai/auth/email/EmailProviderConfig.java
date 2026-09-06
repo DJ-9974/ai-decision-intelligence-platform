@@ -32,12 +32,29 @@ public class EmailProviderConfig {
     @Value("${spring.mail.password:}")
     private String mailPassword;
 
+    @Value("${app.mail.gmail.client-id:}")
+    private String gmailClientId;
+
+    @Value("${app.mail.gmail.client-secret:}")
+    private String gmailClientSecret;
+
+    @Value("${app.mail.gmail.refresh-token:}")
+    private String gmailRefreshToken;
+
+    @Value("${app.mail.gmail.from-email:}")
+    private String gmailFromEmail;
+
     @Bean
     public EmailProvider emailProvider(@Autowired(required = false) JavaMailSender javaMailSender) {
         String provider = mailProvider != null ? mailProvider.trim().toLowerCase() : "log";
         log.info("[EMAIL CONFIG] Active Email Provider strategy: '{}'", provider);
 
         switch (provider) {
+            case "gmail":
+            case "google":
+                String effectiveFrom = (gmailFromEmail != null && !gmailFromEmail.isBlank())
+                        ? gmailFromEmail : mailFromEmail;
+                return new GmailEmailProvider(gmailClientId, gmailClientSecret, gmailRefreshToken, effectiveFrom, mailFromName);
             case "api":
             case "http":
             case "resend":

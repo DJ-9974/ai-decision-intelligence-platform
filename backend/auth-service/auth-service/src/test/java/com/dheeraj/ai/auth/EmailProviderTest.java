@@ -1,6 +1,7 @@
 package com.dheeraj.ai.auth;
 
 import com.dheeraj.ai.auth.email.EmailProvider;
+import com.dheeraj.ai.auth.email.EmailProviderConfig;
 import com.dheeraj.ai.auth.email.HttpEmailProvider;
 import com.dheeraj.ai.auth.email.LogEmailProvider;
 import com.dheeraj.ai.auth.email.SmtpEmailProvider;
@@ -34,5 +35,26 @@ class EmailProviderTest {
     void testSmtpEmailProviderFailFast() {
         EmailProvider providerMissingCreds = new SmtpEmailProvider(null, "", "");
         assertThrows(BadRequestException.class, () -> providerMissingCreds.sendEmail("user@example.com", "Test User", "Test Subject", "Test Body", "Test OTP"));
+    }
+
+    @Test
+    @DisplayName("EmailProviderConfig correctly selects GmailEmailProvider when app.mail.provider is gmail or google")
+    void testProviderSelection_GmailAndGoogleStrategy() {
+        EmailProviderConfig config = new EmailProviderConfig();
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "mailProvider", "gmail");
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "gmailClientId", "client-id");
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "gmailClientSecret", "secret");
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "gmailRefreshToken", "token");
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "gmailFromEmail", "no-reply@vyqor.com");
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "mailFromName", "VYQOR");
+
+        EmailProvider provider = config.emailProvider(null);
+        assertTrue(provider instanceof com.dheeraj.ai.auth.email.GmailEmailProvider,
+                "Expected GmailEmailProvider for MAIL_PROVIDER=gmail");
+
+        org.springframework.test.util.ReflectionTestUtils.setField(config, "mailProvider", "google");
+        EmailProvider googleProvider = config.emailProvider(null);
+        assertTrue(googleProvider instanceof com.dheeraj.ai.auth.email.GmailEmailProvider,
+                "Expected GmailEmailProvider for MAIL_PROVIDER=google");
     }
 }
