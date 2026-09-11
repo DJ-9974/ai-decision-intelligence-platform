@@ -1,4 +1,4 @@
-# VYQOR
+﻿# VYQOR
 ## Intelligence Behind Every Decision
 **AI Decision Intelligence Platform**
 
